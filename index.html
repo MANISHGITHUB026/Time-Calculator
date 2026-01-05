@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Time Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      width: 380px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 12px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 9px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px;
+      background: #0b5ed7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #084298;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 12px;
+      background: #e7f3ff;
+      border-radius: 6px;
+      font-weight: bold;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .extra {
+      background: #f3f8ff;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Time Calculator</h2>
+
+  <label>Start Time</label>
+  <input type="time" id="startTime">
+
+  <label>Duration</label>
+  <input type="number" id="hours" placeholder="Hours">
+  <input type="number" id="minutes" placeholder="Minutes">
+
+  <label>Add / Minus Time</label>
+  <input type="number" id="adjustHours" placeholder="+ or - hours">
+  <input type="number" id="adjustMinutes" placeholder="+ or - minutes">
+
+  <button onclick="calculate()">Calculate</button>
+
+  <div class="result" id="finalResult">Final Time: --</div>
+
+  <label>Additional Adjustment (After Final Time)</label>
+  <input type="number" id="extraHours" placeholder="+ or - hours">
+  <input type="number" id="extraMinutes" placeholder="+ or - minutes">
+
+  <button onclick="extraCalculate()">Apply Additional Time</button>
+
+  <div class="result extra" id="extraResult">Additional Result: --</div>
+</div>
+
+<script>
+let lockedFinalMinutes = null;
+
+function calculate() {
+  const startTime = document.getElementById("startTime").value;
+  if (!startTime) {
+    alert("Please select start time");
+    return;
+  }
+
+  const hours = parseInt(document.getElementById("hours").value) || 0;
+  const minutes = parseInt(document.getElementById("minutes").value) || 0;
+  const adjustHours = parseInt(document.getElementById("adjustHours").value) || 0;
+  const adjustMinutes = parseInt(document.getElementById("adjustMinutes").value) || 0;
+
+  let [h, m] = startTime.split(":").map(Number);
+
+  lockedFinalMinutes =
+    (h * 60 + m) +
+    (hours * 60 + minutes) +
+    (adjustHours * 60 + adjustMinutes);
+
+  lockedFinalMinutes = (lockedFinalMinutes % 1440 + 1440) % 1440;
+
+  document.getElementById("finalResult").innerText =
+    "Final Time: " + formatTime(lockedFinalMinutes);
+
+  document.getElementById("extraResult").innerText =
+    "Additional Result: --";
+}
+
+function extraCalculate() {
+  if (lockedFinalMinutes === null) {
+    alert("Please calculate Final Time first");
+    return;
+  }
+
+  const extraHours = parseInt(document.getElementById("extraHours").value) || 0;
+  const extraMinutes = parseInt(document.getElementById("extraMinutes").value) || 0;
+
+  let extraTotal =
+    lockedFinalMinutes +
+    (extraHours * 60 + extraMinutes);
+
+  extraTotal = (extraTotal % 1440 + 1440) % 1440;
+
+  document.getElementById("extraResult").innerText =
+    "Additional Result: " + formatTime(extraTotal);
+}
+
+function formatTime(totalMinutes) {
+  let hour = Math.floor(totalMinutes / 60);
+  let minute = totalMinutes % 60;
+
+  let ampm = hour >= 12 ? "PM" : "AM";
+  let displayHour = hour % 12 || 12;
+
+  return `${displayHour}:${minute.toString().padStart(2, "0")} ${ampm}`;
+}
+</script>
+
+</body>
+</html>
